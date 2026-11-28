@@ -33,6 +33,11 @@ flowchart LR
    ```
 
 4. **`dev` 대상 PR 생성 및 머지**: 기본 PR 템플릿(`.github/PULL_REQUEST_TEMPLATE.md`) 사용, `Closes #<N>` 명시, `verify` CI 통과 확인 후 머지
+5. **연관 이슈 종료 처리**: 저장소 기본 브랜치가 `main`이므로 `dev` 머지 시 `Closes #<N>` 자동 종료가 실행되지 않으므로 머지 후 명시 종료 필요
+
+   ```bash
+   gh issue close <이슈번호> --reason completed
+   ```
 
 ---
 
