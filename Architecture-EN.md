@@ -25,7 +25,6 @@ flowchart TD
     Inst --> Agents["AI Agents (Claude Code, Gemini CLI, Codex)"]
     Inst --> FmtDocker["Formatter Image (dotconfig-formatter:latest)"]
 
-    Zsh -->|"devcontainer-init"| DevGen["Dev Container 2.0 Python Engine"]
     Agents -->|"PreToolUse / PostToolUse / Stop"| Hook["Unified Lifecycle Hook (hook.py)"]
     Hook -->|"docker run --rm (or Local Fallback)"| FmtDocker
 ```
@@ -84,20 +83,6 @@ sequenceDiagram
     end
 ```
 
-### 2.3 Dev Container 2.0 Dynamic Generation (`devcontainer-init`)
-
-```mermaid
-flowchart LR
-    Zsh["zsh: devcontainer-init"] --> Init["init_devcontainer.py"]
-    Init --> Ver["version_fetcher.py"]
-    Ver -->|"1.5s HTTP Timeout"| Api["Official APIs (nodejs.org, endoflife.date, go.dev)"]
-    Ver -. "Read/Write Cache" .-> Cache["~/.cache/dotconfig/devcontainer-versions.json"]
-    Ver -. "Offline Fallback" .-> Fallback["DEFAULT_FALLBACKS"]
-    Init --> Db["db_templates.py (SUPPORTED_DATABASES)"]
-    Db -->|"render_compose_yaml()"| Compose["docker-compose.yml (Multi-Container Sidecars)"]
-    Init --> Out[".devcontainer/ + Optional Neovim/AI/Docker Socket"]
-```
-
 ---
 
 ## 3. Bottom-Up Execution Order (`./install.sh all`)
@@ -152,12 +137,7 @@ Non-interactive global foundations execute before editors and AI tooling, leavin
 * **Decision**: Package all formatters in `docker/formatter/Dockerfile` (`debian:bookworm-slim`) and run ephemeral `docker run --rm` calls during `PostToolUse`, falling back to local binaries when Docker is stopped.
 * **Consequences**: Reproducible formatting across macOS and Ubuntu without polluting global host dependencies.
 
-### ADR-04: Zero-Dependency Python Dev Container Generator with 1.5s Timeout
-* **Context**: `devcontainer-init` runs across corporate/campus networks where virtualenv setup causes friction and offline/slow networks occur.
-* **Decision**: Build `init_devcontainer.py`, `version_fetcher.py`, and `db_templates.py` using only Python standard library modules (`urllib.request`, `json`) with `TIMEOUT_SECONDS = 1.5`, local caching, and static `DEFAULT_FALLBACKS`.
-* **Consequences**: Fast online SDK resolution and deterministic offline generation.
-
-### ADR-05: Symlink Relocation (`~/goinfre`) & Rootless Linuxbrew Isolation
+### ADR-04: Symlink Relocation (`~/goinfre`) & Rootless Linuxbrew Isolation
 * **Context**: Shared cluster hosts enforce tight home-directory disk quotas and block `sudo`.
 * **Decision**: Detect `~/goinfre` to symlink-relocate heavy IDE extensions (`link_ide`) plus `~/.linuxbrew` and `~/.cache/Homebrew` on Linux (`install_packages`), while guarding macOS GUI casks inside `if OS.mac?`.
 * **Consequences**: Identical CLI and editor workflows across personal macOS laptops and quota-limited Linux cluster hosts.

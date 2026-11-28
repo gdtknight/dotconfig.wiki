@@ -25,7 +25,6 @@ flowchart TD
     Inst --> Agents["AI Agents (Claude Code, Gemini CLI, Codex)"]
     Inst --> FmtDocker["Formatter Image (dotconfig-formatter:latest)"]
 
-    Zsh -->|"devcontainer-init"| DevGen["Dev Container 2.0 Python Engine"]
     Agents -->|"PreToolUse / PostToolUse / Stop"| Hook["Unified Lifecycle Hook (hook.py)"]
     Hook -->|"docker run --rm (또는 Local Fallback)"| FmtDocker
 ```
@@ -86,20 +85,6 @@ sequenceDiagram
     end
 ```
 
-### 2.3 Dev Container 2.0 동적 생성 파이프라인
-
-```mermaid
-flowchart LR
-    Zsh["zsh: devcontainer-init"] --> Init["init_devcontainer.py"]
-    Init --> Ver["version_fetcher.py"]
-    Ver -->|"1.5s HTTP Timeout"| Api["공식 API (nodejs.org, endoflife.date, go.dev)"]
-    Ver -. "캐시 읽기/쓰기" .-> Cache["~/.cache/dotconfig/devcontainer-versions.json"]
-    Ver -. "오프라인 폴백" .-> Fallback["DEFAULT_FALLBACKS"]
-    Init --> Db["db_templates.py (SUPPORTED_DATABASES)"]
-    Db -->|"render_compose_yaml()"| Compose["docker-compose.yml (멀티 컨테이너 사이드카)"]
-    Init --> Out[".devcontainer/ + 선택적 Neovim/AI/Docker Socket"]
-```
-
 ---
 
 ## 3. 계층형 설치 순서 (`./install.sh all`)
@@ -154,12 +139,7 @@ flowchart LR
 * **결정**: `docker/formatter/Dockerfile`(`debian:bookworm-slim`)에 5종 언어를 패키징해 `docker run --rm`으로 격리 실행하고 미가동 시 로컬 바이너리 폴백 적용
 * **결과**: OS 무관 동일 포맷 결과 확보 및 호스트 의존성 최소화
 
-### ADR-04: 표준 라이브러리 기반 Dev Container 엔진 및 1.5초 타임아웃 캐싱
-* **배경**: `devcontainer-init`은 별도 virtualenv 활성화 없이 즉시 동작해야 하며 폐쇄망/저속 네트워크에서도 멈춤 방지 필요
-* **결정**: Python 표준 라이브러리(`urllib.request`, `json`) 전용 구현에 `TIMEOUT_SECONDS = 1.5`, JSON 캐시, `DEFAULT_FALLBACKS` 3단계 전략 적용
-* **결과**: 온라인 환경 최신 버전 반영과 오프라인 환경 무대기 생성 동시 보장
-
-### ADR-05: 쿼터 제한 환경 격리(`~/goinfre`) 및 Rootless Linuxbrew 지원
+### ADR-04: 쿼터 제한 환경 격리(`~/goinfre`) 및 Rootless Linuxbrew 지원
 * **배경**: 공용 클러스터 워크스테이션은 홈 디렉터리 NFS 디스크 쿼터가 작고 `sudo` 차단
 * **결정**: `~/goinfre` 감지 시 IDE 확장(`link_ide`)과 Linux의 `~/.linuxbrew`·`~/.cache/Homebrew`(`install_packages`)를 심볼릭 링크 격리하고 `Brewfile` macOS 앱을 `if OS.mac?` 블록으로 분리
 * **결과**: 개인 macOS와 NFS 쿼터 제한 Linux 클러스터 간 동일 도구 체인 유지
