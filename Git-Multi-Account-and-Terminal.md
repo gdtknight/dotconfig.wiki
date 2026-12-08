@@ -15,18 +15,19 @@
 ```
 
 * **전역 기본 링크 (`link_git_base`)**: [`git/.gitconfig`](https://github.com/gdtknight/dotconfig/blob/main/git/.gitconfig) (`histogram` diff, `rebase.autoStash`, `gpg.format = ssh`, `commit.gpgsign = true`)와 `.gitignore`를 `all` 2단계에서 무인 연결
-* **대화형 계정 마법사 (`setup_git_accounts`)**: `all` 맨 마지막 9단계에서 실행. 개인 계정 정보와 키 경로를 저장소 밖 `~/.config/dotconfig/git-accounts.env` 및 `~/.gitconfig.local`에만 생성
+* **대화형 계정 마법사 (`setup_git_accounts`)**: `all` 7단계(GUI 단계 직전)에서 실행. `umask 077`로 저장소 밖 `~/.config/dotconfig/git-accounts.env` 생성 후 비실행 `load_git_accounts_env()` 파서로 안전 로딩(`export ` 접두어 지원) 및 `git config --file`로 `~/.gitconfig-<user>`·`~/.gitconfig.local` 기록
 * **SSH 스코프 격리**: `sshCommand`를 `~/.gitconfig-<user>` 내부에만 한정해 일반 `~/.ssh/config` 호스트 규칙 보존
+* **체크섬 Fail-Closed 검증**: `install.sh` GitHub 릴리스 바이너리 검증(`verify_github_release_archive`)은 기본적으로 `DOTCONFIG_REQUIRE_CHECKSUM=1` Fail-Closed 동작(우회 필요 시 명시적 `=0` 지정)
 * **단독 실행**: 언제든 `./install.sh git`으로 기본 링크 + 계정 마법사를 함께 재실행 가능
 
 ---
 
-## 2. 1단계 공용 폰트 (`install_fonts`)
+## 2. GUI 단계 공용 폰트 (`install_fonts`)
 
-`all` 실행 시 1단계 `packages` 직후 macOS·Linux 공통으로 `D2Coding`, `ComicShannsMono` Nerd Fonts 설치 보장.
+GUI 단계(`run_gui_phase`) 진입 시 macOS·Linux 공통으로 `D2Coding`, `ComicShannsMono` Nerd Fonts 설치 보장.
 
 * **macOS**: [`Brewfile`](https://github.com/gdtknight/dotconfig/blob/main/Brewfile) Cask 설치 후 `xattr -dr com.apple.quarantine` 해제 및 Swift `CTFontManagerRegisterFontsForURL`로 CoreText 즉시 등록
-* **Linux**: GitHub Releases `.zip` 다운로드 → `~/.local/share/fonts` 압축 해제 → `fc-cache -f` 갱신
+* **Linux**: 안전한 임시 디렉터리(`mktemp -d`)에 GitHub Releases `.zip` 다운로드 → `~/.local/share/fonts` 압축 해제 → `fc-cache -f` 갱신
 
 ---
 
@@ -46,13 +47,17 @@ GUI 터미널 선택과 분리해 `zsh` 직후 4단계에서 먼저 구성 (GUI 
 
 ## 4. 터미널 선택 및 미선택 링크 자동 정리 (`link_terminal`)
 
-[`Brewfile`](https://github.com/gdtknight/dotconfig/blob/main/Brewfile)에서 터미널 Cask를 분리하고 5단계에서 사용자 선택 1종만 설치·링크.
+[`Brewfile`](https://github.com/gdtknight/dotconfig/blob/main/Brewfile)에서 터미널 Cask를 분리하고 GUI 단계에서 사용자 선택 1종만 설치·링크.
 
 ### 선택 우선순위
 1. CLI 플래그(`--terminal alacritty|wezterm|none`) 또는 환경 변수(`DOTCONFIG_TERMINAL`)
 2. 저장된 설정 파일 `~/.config/dotconfig/terminal.env` 재사용 (`-f` / `--force` 지정 시 재질문)
 3. 대화형 터미널 프롬프트 (`1) Alacritty [기본값]`, `2) WezTerm`, `3) 건너뛰기`)
 4. 비대화형(`NONINTERACTIVE=1` / TTY 없음) 시 기본값 `alacritty` 적용
+
+### WezTerm 주요 구성 (`wezterm/wezterm.lua`)
+* 폰트 폴백: `ComicShannsMono Nerd Font` + 한글 고정폭 `D2CodingLigature Nerd Font`
+* IME 및 Alt 조합키(`send_composed_key_when_*_alt_is_pressed = false`), AI CLI 멀티라인 입력(`Shift+Enter` → `\x1b\r`, `Alt+Enter` 비활성화) 지원
 
 ### 선택별 동작 및 안전 정리
 
