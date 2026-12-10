@@ -21,7 +21,7 @@ Claude Code, Google Antigravity(Gemini CLI), OpenAI Codex의 전역 지침, 서�
 | :--- | :--- |
 | **`PreToolUse`** | • **파괴적 명령 선별 차단**: `shlex` 토큰 분리 및 래퍼(`sudo`, `env -S`, `nohup`, `sh -c`) 재귀 언래핑 후 `is_dangerous_rm`, `is_dangerous_chmod`로 `/`, `~`, `$HOME`, 시스템 핵심 디렉터리 삭제 및 재귀 `777`·`a+rwx` 차단 (`/tmp/...`, `~/.cache/...` 하위 정리는 허용)<br>• **Git/디스크 위험 명령 차단**: `git push --force`/`-f`/`-fu`(단 `--force-with-lease` 허용), `git reset --hard`, `git clean -f`, `git checkout . / -f`, `mkfs`, `dd` 차단 (`-C` 글로벌 옵션 포함)<br>• **시크릿·토큰 보호 & Fail-Closed**: `.env`, `git-accounts.env`, `id_ed25519*`/`id_rsa*`, `.netrc`/`.npmrc`, 인증 파일 및 심볼릭 링크·파일 쓰기 본문 시크릿(`gh[opusr]_`, `github_pat_`, `sk-ant-`, `sk-proj-`, `sk-`, `AIzaSy`, `AKIA`, `xox*`) 차단; 비정상 JSON 입력 포함 차단 시 `exit 2` 반환 |
 | **`PostToolUse`** | • **단발성 컨테이너 자동 포매팅**: 파일 쓰기/수정 직후 `dotconfig-formatter:latest`를 `docker run --rm --network=none --cap-drop=ALL --security-opt=no-new-privileges --user`로 실행(`file_dir:/workspace` 단일 디렉터리 마운트, `8s` 타임아웃)<br>• **제외 규칙 & 폴백**: `.excalidraw.md`, `.excalidraw`는 `%%...%%` 블록 보호를 위해 Prettier 제외; Docker 비가용 시 로컬 포매터 바이너리(`4s` 타임아웃)로 폴백; CLI 훅 타임아웃 `15s`(`15000ms`) 정합 유지 |
-| **`Stop`** | • **원래 창 포커스 알림**: macOS에서 `terminal-notifier`(`-activate`)와 AppleScript로 호출 앱(`Antigravity IDE`, `WezTerm`, `Alacritty`, `iTerm2`, `Terminal`)을 판별해 알림 클릭 시 작업 중이던 창 활성화 |
+| **`Stop`** | • **원래 창 포커스 알림**: macOS에서 `terminal-notifier`(`-activate`)와 AppleScript로 호출 앱(`Antigravity IDE`, `WezTerm`, `iTerm2`, `Terminal`)을 판별해 알림 클릭 시 작업 중이던 창 활성화 |
 
 ### 포매터 컨테이너 (`dotconfig-formatter:latest`)
 
